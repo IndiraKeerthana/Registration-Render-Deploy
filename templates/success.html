@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Submission Successful</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 2rem; }
+    .card { border: 1px solid #ddd; padding: 1rem; border-radius: 6px; max-width: 600px; }
+  </style>
+</head>
+<body>
+  <h2>Submission Successful</h2>
+  <div class="card" id="result">Loading...</div>
+
+  {% if record %}
+    <div>
+      <p><strong>Name:</strong> {{ record.name }}</p>
+      <p><strong>Email:</strong> {{ record.email }}</p>
+      <p><strong>Age:</strong> {{ record.age }}</p>
+      <p><strong>Course:</strong> {{ record.course }}</p>
+      <p><strong>City:</strong> {{ record.city }}</p>
+      <p><small>Source: {{ source }}{% if note %} ({{ note }}){% endif %}</small></p>
+      {% if ai %}
+        <hr>
+        <p><strong>AI Response:</strong></p>
+        <pre>{{ ai.content }}</pre>
+      {% endif %}
+    </div>
+  {% else %}
+    <script>
+      // Fetch record by id using query params
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const source = params.get('source');
+      const note = params.get('note');
+      if (!id) {
+        document.getElementById('result').innerText = 'No record id provided.';
+      } else {
+        fetch('/_fetch_record?source=' + encodeURIComponent(source) + '&id=' + encodeURIComponent(id))
+          .then(r => r.json())
+          .then(data => {
+            if (data.status === 'success' && data.record) {
+              const r = data.record;
+              document.getElementById('result').innerHTML = `
+                <p><strong>Name:</strong> ${r.name || ''}</p>
+                <p><strong>Email:</strong> ${r.email || ''}</p>
+                <p><strong>Age:</strong> ${r.age || ''}</p>
+                <p><strong>Course:</strong> ${r.course || ''}</p>
+                <p><strong>City:</strong> ${r.city || ''}</p>
+                <p><small>Source: ${source}${note ? ' ('+note+')' : ''}</small></p>
+              `;
+            } else {
+              document.getElementById('result').innerText = 'Record not found.';
+            }
+          }).catch(err => {
+            document.getElementById('result').innerText = 'Error fetching record.';
+          });
+      }
+    </script>
+  {% endif %}
+</body>
+</html>
