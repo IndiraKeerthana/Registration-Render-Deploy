@@ -50,10 +50,9 @@ def submit():
 	except Exception as e:
 		conn.rollback()
 		print("DB ERROR:", e)
-		return f"Database error: {e}", 500
+		return "Unable to save registration. Please try again.", 500
 
 	return response
 
 if __name__=="__main__":
-	app.run(debug=True)	
-
+	app.run()
